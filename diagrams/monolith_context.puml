@@ -1,0 +1,18 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title C4 Context Diagram - Smart Home
+
+Person(user,"Пользователь","Управляет датчиками и просматривает температуру")
+
+System(smarthome,"Тёплый дом","Sensor Management + Temperature Monitoring")
+
+System_Ext(sensor,"Температурные датчики","Установлены в домах пользователей")
+
+Rel(user, smarthome,"Работает через Web API")
+
+Rel(smarthome, sensor,"Запрашивает текущую температуру")
+
+Rel(smarthome, sensor,"Управляет датчиками")
+
+@enduml

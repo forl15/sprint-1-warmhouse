@@ -1,0 +1,63 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title C4 Container Diagram - Smart Home SaaS Platform
+
+Person(user, "User", "Владелец умного дома")
+
+System_Ext(devices, "Smart Devices",   "Термостаты, лампы, камеры, ворота и другие устройства партнеров")
+
+System_Boundary(platform, "Smart Home Platform") {
+
+    Container(webApp,"Web Application","Веб-интерфейс управления умным домом")
+    Container(mobileApp,"Mobile Application","Мобильное приложение умного дома")
+    Container(apiGateway,"API Gateway","","Единая точка входа для Web и Mobile клиентов")
+    Container(userService,"User Service","Управление пользователями и учетными записями")
+    Container(houseService,"House Service","Управление домами пользователя")
+    Container(deviceManagementService,"Device Management Service","Регистрация устройств, управление устройствами, типами устройств, возможностями и командами")
+    Container(connectivityService,"Connectivity Service","Взаимодействие с устройствами по MQTT, HTTP и другим протоколам")
+    Container(telemetryService,"Telemetry Service","Сбор, хранение и предоставление телеметрии")
+    Container(automationService,"Automation Service","Выполнение пользовательских сценариев автоматизации")
+    Container(messageBroker,"Message Broker","Kafka","Асинхронный обмен событиями")
+    ContainerDb(userDb,"user_db","PostgreSQL","Пользователи")
+    ContainerDb(houseDb,"house_db","PostgreSQL","Дома")
+    ContainerDb(deviceDb,"device_db","PostgreSQL","Устройства, типы устройств, возможности и команды")
+    ContainerDb(connectivityDb,"connectivity_db","PostgreSQL","Параметры подключения устройств")
+    ContainerDb(telemetryDb,"telemetry_db","PostgreSQL","Телеметрия и текущее состояние устройств")
+    ContainerDb(automationDb,"automation_db","PostgreSQL","Правила и сценарии автоматизации")
+}
+
+Rel(user, webApp, "Использует")
+Rel(user, mobileApp, "Использует")
+
+Rel(webApp, apiGateway, "REST")
+Rel(mobileApp, apiGateway, "REST")
+
+Rel(apiGateway, userService, "REST")
+Rel(apiGateway, houseService, "REST")
+Rel(apiGateway, deviceManagementService, "REST")
+Rel(apiGateway, telemetryService, "REST")
+Rel(apiGateway, automationService, "REST")
+
+Rel(userService, userDb, "CRUD")
+Rel(houseService, houseDb, "CRUD")
+Rel(deviceManagementService, deviceDb, "CRUD")
+Rel(connectivityService, connectivityDb, "CRUD")
+Rel(telemetryService, telemetryDb, "CRUD")
+Rel(automationService, automationDb, "CRUD")
+
+Rel(deviceManagementService, houseService,"Получение информации о доме")
+
+Rel(deviceManagementService, connectivityService,"Отправка команд устройствам")
+
+Rel(connectivityService, devices, "Device protocols")
+
+Rel(connectivityService, messageBroker,"TelemetryReceived")
+
+Rel(messageBroker, telemetryService,"TelemetryReceived")
+
+Rel(messageBroker, automationService,"TelemetryReceived")
+
+Rel(automationService, deviceManagementService,"DeviceCommand")
+
+@enduml

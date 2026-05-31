@@ -1,0 +1,312 @@
+openapi: 3.0.3
+
+info:
+  title: Automation Service API
+  description: API управления сценариями автоматизации Smart Home Platform
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080/api/v1
+
+tags:
+  - name: Automation Rules
+
+paths:
+
+  /houses/{houseId}/rules:
+    get:
+      tags:
+        - Automation Rules
+      summary: Get automation rules
+      operationId: getRules
+
+      parameters:
+        - name: houseId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+        '200':
+          description: List of automation rules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AutomationRule'
+
+    post:
+      tags:
+        - Automation Rules
+      summary: Create automation rule
+      operationId: createRule
+
+      parameters:
+        - name: houseId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAutomationRuleRequest'
+
+      responses:
+        '201':
+          description: Rule created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutomationRule'
+
+  /rules/{ruleId}:
+    get:
+      tags:
+        - Automation Rules
+      summary: Get automation rule
+      operationId: getRule
+
+      parameters:
+        - name: ruleId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+        '200':
+          description: Rule found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutomationRule'
+
+        '404':
+          description: Rule not found
+
+    put:
+      tags:
+        - Automation Rules
+      summary: Update automation rule
+      operationId: updateRule
+
+      parameters:
+        - name: ruleId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAutomationRuleRequest'
+
+      responses:
+        '200':
+          description: Rule updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutomationRule'
+
+    delete:
+      tags:
+        - Automation Rules
+      summary: Delete automation rule
+      operationId: deleteRule
+
+      parameters:
+        - name: ruleId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+        '204':
+          description: Rule deleted
+
+  /rules/{ruleId}/enable:
+    patch:
+      tags:
+        - Automation Rules
+      summary: Enable automation rule
+      operationId: enableRule
+
+      parameters:
+        - name: ruleId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+        '200':
+          description: Rule enabled
+
+  /rules/{ruleId}/disable:
+    patch:
+      tags:
+        - Automation Rules
+      summary: Disable automation rule
+      operationId: disableRule
+
+      parameters:
+        - name: ruleId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+        '200':
+          description: Rule disabled
+
+components:
+
+  schemas:
+
+    AutomationRule:
+      type: object
+      required:
+        - id
+        - houseId
+        - name
+        - enabled
+        - triggers
+        - actions
+
+      properties:
+        id:
+          type: string
+          format: uuid
+
+        houseId:
+          type: string
+          format: uuid
+
+        name:
+          type: string
+
+        enabled:
+          type: boolean
+
+        triggers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Trigger'
+
+        actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Action'
+
+        createdAt:
+          type: string
+          format: date-time
+
+        updatedAt:
+          type: string
+          format: date-time
+
+    Trigger:
+      type: object
+      required:
+        - metric
+        - operator
+        - expectedValue
+
+      properties:
+        metric:
+          type: string
+          example: temperature
+
+        operator:
+          type: string
+          enum:
+            - EQ
+            - NE
+            - GT
+            - GTE
+            - LT
+            - LTE
+
+        expectedValue:
+          type: string
+          example: "18"
+
+    Action:
+      type: object
+      required:
+        - deviceId
+        - command
+
+      properties:
+        deviceId:
+          type: string
+          format: uuid
+
+        command:
+          type: string
+          example: SET_HEATING_ON
+
+        parameters:
+          type: object
+          additionalProperties: true
+
+    CreateAutomationRuleRequest:
+      type: object
+      required:
+        - name
+        - triggers
+        - actions
+
+      properties:
+        name:
+          type: string
+
+        triggers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Trigger'
+
+        actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Action'
+
+    UpdateAutomationRuleRequest:
+      type: object
+
+      properties:
+        name:
+          type: string
+
+        enabled:
+          type: boolean
+
+        triggers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Trigger'
+
+        actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Action'

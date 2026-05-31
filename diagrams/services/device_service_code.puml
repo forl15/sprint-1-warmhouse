@@ -1,0 +1,73 @@
+@startuml
+
+title Device Management Service - Code Diagram
+
+class DeviceController {
+    +createDevice()
+    +getDevice()
+    +listDevices()
+    +updateDevice()
+    +deleteDevice()
+}
+
+class CommandController {
+    +executeCommand()
+    +getSupportedCommands()
+}
+
+class DeviceService {
+    +createDevice()
+    +getDevice()
+    +listDevices()
+    +updateDevice()
+    +deleteDevice()
+}
+
+class CommandService {
+    +executeCommand()
+    +getSupportedCommands()
+}
+
+class DeviceStatusService {
+    +updateStatus()
+}
+
+class DeviceStatusConsumer {
+    +consumeStatusChanged()
+}
+
+class HouseServiceClient {
+    +getLocation()
+}
+
+class ConnectivityClient {
+    +sendCommand()
+}
+
+class DeviceRepository {
+    +save()
+    +findById()
+    +findByLocation()
+    +update()
+    +delete()
+}
+
+class DeviceTypeRepository {
+    +findById()
+    +findSupportedCommands()
+}
+
+DeviceController --> DeviceService
+CommandController --> CommandService
+
+DeviceService --> DeviceRepository
+DeviceService --> DeviceTypeRepository
+DeviceService --> HouseServiceClient
+
+CommandService --> DeviceTypeRepository
+CommandService --> ConnectivityClient
+
+DeviceStatusConsumer --> DeviceStatusService
+DeviceStatusService --> DeviceRepository
+
+@enduml

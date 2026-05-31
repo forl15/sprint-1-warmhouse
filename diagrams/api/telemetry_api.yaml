@@ -1,0 +1,160 @@
+openapi: 3.0.3
+
+info:
+  title: Telemetry Service API
+  description: API получения текущей и исторической телеметрии устройств
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080/api/v1
+
+tags:
+  - name: Telemetry
+
+paths:
+
+  /devices/{deviceId}/telemetry/current:
+    get:
+      tags:
+        - Telemetry
+      summary: Get current device state
+      operationId: getCurrentTelemetry
+
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+        '200':
+          description: Current telemetry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentDeviceState'
+
+        '404':
+          description: Device not found
+
+  /devices/{deviceId}/telemetry:
+    get:
+      tags:
+        - Telemetry
+      summary: Get telemetry history
+      operationId: getTelemetryHistory
+
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+        - name: metric
+          in: query
+          required: false
+          schema:
+            type: string
+
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 100
+
+      responses:
+        '200':
+          description: Telemetry history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TelemetryData'
+
+components:
+
+  schemas:
+
+    TelemetryData:
+      type: object
+      required:
+        - id
+        - deviceId
+        - metric
+        - value
+        - timestamp
+
+      properties:
+        id:
+          type: string
+          format: uuid
+
+        deviceId:
+          type: string
+          format: uuid
+
+        metric:
+          type: string
+          example: temperature
+
+        value:
+          type: string
+          example: "22.5"
+
+        timestamp:
+          type: string
+          format: date-time
+
+    CurrentMetric:
+      type: object
+      required:
+        - metric
+        - value
+        - updatedAt
+
+      properties:
+        metric:
+          type: string
+
+        value:
+          type: string
+
+        updatedAt:
+          type: string
+          format: date-time
+
+    CurrentDeviceState:
+      type: object
+      required:
+        - deviceId
+        - metrics
+
+      properties:
+        deviceId:
+          type: string
+          format: uuid
+
+        metrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/CurrentMetric'

@@ -1,0 +1,346 @@
+openapi: 3.0.3
+
+info:
+  title: Device Management Service API
+  description: API управления устройствами Smart Home Platform
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080/api/v1
+
+tags:
+  - name: Devices
+  - name: Device Types
+
+paths:
+
+  /devices:
+    get:
+      tags:
+        - Devices
+      summary: Get devices
+      operationId: getDevices
+
+      parameters:
+        - name: locationId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+        '200':
+          description: List of devices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Device'
+
+    post:
+      tags:
+        - Devices
+      summary: Register device
+      operationId: createDevice
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDeviceRequest'
+
+      responses:
+        '201':
+          description: Device registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+
+  /devices/{deviceId}:
+    get:
+      tags:
+        - Devices
+      summary: Get device by id
+      operationId: getDevice
+
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+        '200':
+          description: Device found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+
+        '404':
+          description: Device not found
+
+    put:
+      tags:
+        - Devices
+      summary: Update device
+      operationId: updateDevice
+
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDeviceRequest'
+
+      responses:
+        '200':
+          description: Device updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+
+    delete:
+      tags:
+        - Devices
+      summary: Delete device
+      operationId: deleteDevice
+
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+        '204':
+          description: Device deleted
+
+  /devices/{deviceId}/commands:
+    get:
+      tags:
+        - Devices
+      summary: Get supported commands
+      operationId: getSupportedCommands
+
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+        '200':
+          description: Supported commands
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeviceCommand'
+
+    post:
+      tags:
+        - Devices
+      summary: Execute command
+      operationId: executeCommand
+
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExecuteCommandRequest'
+
+      responses:
+        '202':
+          description: Command accepted
+
+  /device-types:
+    get:
+      tags:
+        - Device Types
+      summary: Get device types
+      operationId: getDeviceTypes
+
+      responses:
+        '200':
+          description: Device types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeviceType'
+
+  /device-types/{deviceTypeId}:
+    get:
+      tags:
+        - Device Types
+      summary: Get device type
+      operationId: getDeviceType
+
+      parameters:
+        - name: deviceTypeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+
+      responses:
+        '200':
+          description: Device type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceType'
+
+components:
+
+  schemas:
+
+    Device:
+      type: object
+      required:
+        - id
+        - locationId
+        - deviceTypeId
+        - name
+        - status
+
+      properties:
+        id:
+          type: string
+          format: uuid
+
+        locationId:
+          type: string
+          format: uuid
+
+        deviceTypeId:
+          type: string
+          format: uuid
+
+        serialNumber:
+          type: string
+
+        name:
+          type: string
+
+        status:
+          type: string
+          enum:
+            - ONLINE
+            - OFFLINE
+            - UNKNOWN
+
+        createdAt:
+          type: string
+          format: date-time
+
+    DeviceType:
+      type: object
+      required:
+        - id
+        - name
+
+      properties:
+        id:
+          type: string
+          format: uuid
+
+        name:
+          type: string
+
+        manufacturer:
+          type: string
+
+        protocol:
+          type: string
+
+    DeviceCommand:
+      type: object
+
+      properties:
+        name:
+          type: string
+
+        description:
+          type: string
+
+    CreateDeviceRequest:
+      type: object
+
+      required:
+        - locationId
+        - deviceTypeId
+        - serialNumber
+        - name
+
+      properties:
+        locationId:
+          type: string
+          format: uuid
+
+        deviceTypeId:
+          type: string
+          format: uuid
+
+        serialNumber:
+          type: string
+
+        name:
+          type: string
+
+    UpdateDeviceRequest:
+      type: object
+
+      properties:
+        name:
+          type: string
+
+        locationId:
+          type: string
+          format: uuid
+
+    ExecuteCommandRequest:
+      type: object
+
+      required:
+        - command
+
+      properties:
+        command:
+          type: string
+
+        parameters:
+          type: object
+          additionalProperties: true

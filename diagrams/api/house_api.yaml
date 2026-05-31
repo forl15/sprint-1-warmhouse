@@ -1,0 +1,338 @@
+openapi: 3.0.3
+
+info:
+  title: House Service API
+  description: API управления домами и локациями Smart Home Platform
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080/api/v1
+
+tags:
+  - name: Houses
+  - name: Locations
+
+paths:
+
+  /houses:
+    get:
+      tags:
+        - Houses
+      summary: Get all houses of current user
+      operationId: getHouses
+      responses:
+        '200':
+          description: List of houses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/House'
+
+    post:
+      tags:
+        - Houses
+      summary: Create house
+      operationId: createHouse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateHouseRequest'
+      responses:
+        '201':
+          description: House created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/House'
+
+  /houses/{houseId}:
+    get:
+      tags:
+        - Houses
+      summary: Get house by id
+      operationId: getHouse
+      parameters:
+        - name: houseId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: House found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/House'
+        '404':
+          description: House not found
+
+    put:
+      tags:
+        - Houses
+      summary: Update house
+      operationId: updateHouse
+      parameters:
+        - name: houseId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateHouseRequest'
+      responses:
+        '200':
+          description: House updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/House'
+
+    delete:
+      tags:
+        - Houses
+      summary: Delete house
+      operationId: deleteHouse
+      parameters:
+        - name: houseId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: House deleted
+
+  /houses/{houseId}/locations:
+    get:
+      tags:
+        - Locations
+      summary: Get locations of a house
+      operationId: getLocations
+      parameters:
+        - name: houseId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: List of locations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Location'
+
+    post:
+      tags:
+        - Locations
+      summary: Create location
+      operationId: createLocation
+      parameters:
+        - name: houseId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLocationRequest'
+      responses:
+        '201':
+          description: Location created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Location'
+
+  /locations/{locationId}:
+    get:
+      tags:
+        - Locations
+      summary: Get location by id
+      operationId: getLocation
+      parameters:
+        - name: locationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Location found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Location'
+        '404':
+          description: Location not found
+
+    put:
+      tags:
+        - Locations
+      summary: Update location
+      operationId: updateLocation
+      parameters:
+        - name: locationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateLocationRequest'
+      responses:
+        '200':
+          description: Location updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Location'
+
+    delete:
+      tags:
+        - Locations
+      summary: Delete location
+      operationId: deleteLocation
+      parameters:
+        - name: locationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Location deleted
+
+components:
+
+  schemas:
+
+    House:
+      type: object
+      required:
+        - id
+        - ownerId
+        - name
+      properties:
+        id:
+          type: string
+          format: uuid
+
+        ownerId:
+          type: string
+          format: uuid
+
+        name:
+          type: string
+
+        address:
+          type: string
+
+        timezone:
+          type: string
+
+        createdAt:
+          type: string
+          format: date-time
+
+        updatedAt:
+          type: string
+          format: date-time
+
+    Location:
+      type: object
+      required:
+        - id
+        - houseId
+        - name
+      properties:
+        id:
+          type: string
+          format: uuid
+
+        houseId:
+          type: string
+          format: uuid
+
+        name:
+          type: string
+
+        type:
+          type: string
+          example: BEDROOM
+
+        createdAt:
+          type: string
+          format: date-time
+
+    CreateHouseRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+
+        address:
+          type: string
+
+        timezone:
+          type: string
+
+    UpdateHouseRequest:
+      type: object
+      properties:
+        name:
+          type: string
+
+        address:
+          type: string
+
+        timezone:
+          type: string
+
+    CreateLocationRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+
+        type:
+          type: string
+          example: BEDROOM
+
+    UpdateLocationRequest:
+      type: object
+      properties:
+        name:
+          type: string
+
+        type:
+          type: string

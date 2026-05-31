@@ -1,0 +1,39 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Component Diagram - Automation Service
+
+Container_Boundary(automationService, "Automation Service") {
+
+Component(automationApi,"Automation API","REST API","Управление сценариями автоматизации")
+
+Component(ruleManager,"Rule Manager","Domain Component","Создание и управление правилами")
+
+Component(ruleEngine,"Rule Engine","Domain Component","Проверка условий и выполнение сценариев")
+
+Component(ruleRepository,"Repository","Хранение правил автоматизации")
+}
+
+Container(messageBroker,"Message Broker","Kafka")
+
+Container(deviceManagementService,"Device Management Service")
+
+ContainerDb(automationDb,"automation_db","PostgreSQL")
+
+Container(apiGateway,"API Gateway","Nginx")
+
+Rel(apiGateway,automationApi,"REST")
+
+Rel(automationApi,ruleManager,"CRUD Rule")
+
+Rel(ruleManager,ruleRepository,"CRUD")
+
+Rel(messageBroker,ruleEngine,"TelemetryReceived")
+
+Rel(ruleEngine,ruleRepository,"Получение активных правил")
+
+Rel(ruleEngine,deviceManagementService,"DeviceCommand")
+
+Rel(ruleRepository,automationDb,"CRUD")
+
+@enduml

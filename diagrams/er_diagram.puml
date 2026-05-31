@@ -1,0 +1,115 @@
+@startuml
+
+entity User {
+    * id : UUID
+    --
+    email : string
+    passwordHash : string
+    createdAt : timestamp
+}
+
+entity House {
+    * id : UUID
+    --
+    userId : UUID
+    name : string
+    address : string
+    timezone : string
+}
+
+entity Location {
+    * id : UUID
+    --
+    houseId : UUID
+    name : string
+    type : string
+}
+
+entity DeviceType {
+    * id : UUID
+    --
+    name : string
+    manufacturer : string
+    protocol : string
+}
+
+entity Device {
+    * id : UUID
+    --
+    locationId : UUID
+    deviceTypeId : UUID
+    serialNumber : string
+    name : string
+    status : string
+}
+
+entity DeviceConnection {
+    * id : UUID
+    --
+    deviceId : UUID
+    protocol : string
+    endpoint : string
+    username : string
+    connectionStatus : string
+    lastConnectedAt : timestamp
+    createdAt : timestamp
+}
+
+entity TelemetryData {
+    * id : UUID
+    --
+    deviceId : UUID
+    metric : string
+    value : string
+    unit : string
+    timestamp : timestamp
+}
+
+entity AutomationRule {
+    * id : UUID
+    --
+    houseId : UUID
+    name : string
+    enabled : boolean
+}
+
+entity Trigger {
+    * id : UUID
+    --
+    ruleId : UUID
+    deviceId : UUID
+    metric : string
+    operator : string
+    threshold : string
+}
+
+entity Action {
+    * id : UUID
+    --
+    ruleId : UUID
+    deviceId : UUID
+    command : string
+    parameters : string
+}
+
+User ||--o{ House
+
+House ||--o{ Location
+
+Location ||--o{ Device
+
+DeviceType ||--o{ Device
+
+Device ||--|| DeviceConnection
+
+Device ||--o{ TelemetryData
+
+House ||--o{ AutomationRule
+
+AutomationRule ||--o{ Trigger
+
+AutomationRule ||--o{ Action
+
+Trigger --> Action : activates
+
+@enduml
