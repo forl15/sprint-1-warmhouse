@@ -1,0 +1,33 @@
+@startuml
+
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title House Service - Component Diagram
+
+Container_Boundary(house_service, "House Service") {
+    Component(house_api, "House API", "REST Controller","Обрабатывает HTTP-запросы для управления домами")
+    Component(location_api, "Location API", "REST Controller","Обрабатывает HTTP-запросы для управления локациями")
+    Component(house_manager, "House Manager", "Application Service","Управляет жизненным циклом домов")
+    Component(location_manager, "Location Manager", "Application Service","Управляет жизненным циклом локаций")
+    Component(house_repository, "House Repository", "Repository","Доступ к данным домов")
+    Component(location_repository, "Location Repository", "Repository","Доступ к данным локаций")
+}
+
+ContainerDb(house_db, "House DB", "PostgreSQL","Хранение домов и локаций")
+
+System_Ext(user_service, "User Service","Управление пользователями")
+
+Rel(house_api, house_manager, "Uses")
+Rel(location_api, location_manager, "Uses")
+
+Rel(house_manager, house_repository, "Reads/Writes")
+Rel(location_manager, location_repository, "Reads/Writes")
+
+Rel(location_manager, house_repository,"Проверяет существование дома")
+
+Rel(house_manager, user_service,"Проверяет владельца дома", "REST")
+
+Rel(house_repository, house_db, "Reads/Writes")
+Rel(location_repository, house_db, "Reads/Writes")
+
+@enduml

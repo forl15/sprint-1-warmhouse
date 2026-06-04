@@ -1,0 +1,69 @@
+@startuml
+
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Device Management Service - Component Diagram
+
+Container_Boundary(device_service, "Device Management Service") {
+
+Component(device_api, "Device API", "REST Controller","Управление устройствами")
+
+Component(command_api, "Command API", "REST Controller","Получение и выполнение команд устройств")
+
+Component(device_manager, "Device Manager", "Application Service","Регистрация и управление устройствами")
+
+Component(command_manager, "Command Manager", "Application Service","Выполнение команд устройств")
+
+Component(device_type_manager, "Device Type Manager", "Application Service","Управление типами устройств")
+
+Component(device_status_consumer, "Device Status Consumer", "Event Consumer","Получает события изменения статуса устройств")
+
+Component(device_status_manager, "Device Status Manager", "Application Service","Обновляет ONLINE/OFFLINE статус устройства")
+
+Component(device_repository, "Device Repository", "Repository","Доступ к данным устройств")
+
+Component(device_type_repository, "Device Type Repository", "Repository","Доступ к данным типов устройств")
+
+Component(house_client, "House Service Client", "REST Client","Проверка существования локаций")
+
+Component(connectivity_client, "Connectivity Service Client", "REST Client","Отправка команд устройствам")
+}
+
+ContainerDb(device_db, "Device DB", "PostgreSQL","Устройства и типы устройств")
+
+System_Ext(house_service, "House Service","Управление домами и локациями")
+
+System_Ext(connectivity_service, "Connectivity Service","Связь с физическими устройствами")
+
+System_Ext(message_broker, "Message Broker","Kafka")
+
+Rel(device_api, device_manager, "Uses")
+
+Rel(command_api, command_manager, "Uses")
+
+Rel(device_manager, device_repository, "Reads/Writes")
+Rel(device_manager, device_type_repository, "Reads")
+
+Rel(device_manager, house_client,"Проверяет Location", "REST")
+
+Rel(command_manager, device_repository,"Получает устройство")
+
+Rel(command_manager, connectivity_client,"Отправляет команду", "REST")
+
+Rel(device_type_manager, device_type_repository,"Reads")
+
+Rel(device_status_consumer, message_broker,"Produces device.status.changed")
+
+Rel(device_status_consumer, device_status_manager,"Uses")
+
+Rel(device_status_manager, device_repository,"Обновляет статус устройства")
+
+Rel(device_repository, device_db,"Reads/Writes")
+
+Rel(device_type_repository, device_db,"Reads/Writes")
+
+Rel(house_client, house_service,"GET /locations/{id}", "REST")
+
+Rel(connectivity_client, connectivity_service,"POST /commands", "REST")
+
+@enduml

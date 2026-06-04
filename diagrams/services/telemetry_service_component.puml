@@ -1,0 +1,40 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Component Diagram - Telemetry Service
+
+Container_Boundary(telemetryService, "Telemetry Service") {
+    Component(telemetryApi,"Telemetry API","REST API","Получение текущих и исторических данных")
+    Component(telemetryProcessor,"Telemetry Processor","","Обработка входящей телеметрии")
+    Component(currentStateManager,"Current State Manager","","Получение текущего состояния устройства")
+    Component(telemetryManager,"Telemetry Manager","","Управление телеметрией")
+    Component(telemetryRepository,"Telemetry Repository","Repository","Хранение истории телеметрии")
+    Component(currentStateRepository,"Current State Repository","Repository","Хранение последнего состояния устройства")
+}
+
+Container(messageBroker,"Message Broker")
+
+ContainerDb(telemetryDb,"telemetry_db","PostgresDB")
+
+Container(apiGateway,"API Gateway")
+
+Rel(messageBroker,telemetryProcessor,"TelemetryReceived")
+
+Rel(telemetryProcessor,telemetryRepository,"Сохранение измерения в историю")
+
+Rel(telemetryProcessor,currentStateRepository,"Обновление текущего состояния")
+
+Rel(currentStateManager,currentStateRepository,"Получение последнего значения")
+
+Rel(apiGateway,telemetryApi,"REST")
+
+Rel(telemetryApi,telemetryManager,"Получение истории")
+Rel(telemetryManager,telemetryRepository,"Получение истории")
+
+Rel(telemetryApi,currentStateManager,"Получение текущего состояния")
+
+Rel(telemetryRepository,telemetryDb,"INSERT/SELECT TelemetryData")
+
+Rel(currentStateRepository,telemetryDb,"UPSERT/SELECT CurrentDeviceState")
+
+@enduml

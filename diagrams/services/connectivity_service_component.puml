@@ -1,0 +1,62 @@
+@startuml
+
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Connectivity Service - Component Diagram (Polling + External Device Status)
+
+Container_Boundary(connectivity_service, "Connectivity Service") {
+
+Component(command_api, "Command API", "REST Controller","Прием команд для устройств")
+
+Component(command_manager, "Command Manager", "Application Service","Валидация и маршрутизация команд")
+
+Component(telemetry_poller, "Telemetry Poller", "Scheduled Component","Периодически опрашивает устройства")
+
+Component(protocol_adapter, "Protocol Adapter", "Protocol Layer","Работа с протоколами устройств")
+
+Component(device_status_manager, "Device Status Manager", "Application Service","Определяет ONLINE/OFFLINE состояние устройств")
+
+Component(telemetry_publisher, "Telemetry Publisher", "Application Service","Публикация телеметрии")
+
+Component(status_publisher, "Status Publisher", "Application Service","Публикация событий изменения статуса устройств")
+
+Component(device_registry, "Device Registry", "Repository","Настройки подключения устройств")
+}
+
+ContainerDb(connectivity_db, "Connectivity DB", "PostgreSQL","Настройки подключения устройств")
+
+System_Ext(device_service, "Device Management Service","Владелец метаданных и статусов устройств")
+
+System_Ext(message_broker, "Message Broker","Kafka")
+
+System_Ext(smart_devices, "Smart Devices","Физические устройства")
+
+Rel(device_service, command_api,"POST /commands", "REST")
+
+Rel(command_api, command_manager, "Uses")
+
+Rel(command_manager, protocol_adapter, "Uses")
+
+Rel(protocol_adapter, device_registry,"Получает настройки подключения")
+
+Rel(device_registry, connectivity_db,"Reads/Writes")
+
+Rel(protocol_adapter, smart_devices,"Отправляет команды")
+
+Rel(telemetry_poller, device_registry,"Получает список устройств")
+
+Rel(telemetry_poller, protocol_adapter,"Запрашивает телеметрию")
+
+Rel(protocol_adapter, smart_devices,"Опрос устройств")
+
+Rel(telemetry_poller, telemetry_publisher,"Передает телеметрию")
+
+Rel(telemetry_poller, device_status_manager,"Передает результат опроса")
+
+Rel(device_status_manager, status_publisher,"Статус изменился")
+
+Rel(telemetry_publisher, message_broker,"Публикует telemetry.received")
+
+Rel(status_publisher, message_broker,"Публикует device.status.changed")
+
+@enduml

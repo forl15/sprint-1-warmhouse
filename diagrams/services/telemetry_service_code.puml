@@ -1,0 +1,56 @@
+@startuml
+
+title Code Diagram - Telemetry Service
+
+class MessageBroker
+
+class TelemetryController {
+    +getCurrentState(deviceId)
+    +getTelemetry(deviceId, from, to)
+}
+
+class TelemetryConsumer {
+    +consume(event)
+}
+
+class TelemetryProcessor {
+    +process(event)
+    +saveTelemetry(event)
+    +upsertCurrentState(event)
+}
+
+class TelemetryManager {
+    +getTelemetry(deviceId)
+    +getTelemetryByPeriod(deviceId, from, to)
+}
+
+class CurrentStateManager {
+    +getCurrentState(deviceId)
+}
+
+class TelemetryRepository {
+    +save(telemetryData)
+    +findByDevice(deviceId)
+    +findByPeriod(deviceId, from, to)
+}
+
+class CurrentStateRepository {
+    +upsert(currentState)
+    +findByDevice(deviceId)
+}
+
+MessageBroker --> TelemetryConsumer : telemetry.received
+
+TelemetryConsumer --> TelemetryProcessor
+
+TelemetryProcessor --> TelemetryRepository
+TelemetryProcessor --> CurrentStateRepository
+
+TelemetryController --> TelemetryManager
+TelemetryController --> CurrentStateManager
+
+TelemetryManager --> TelemetryRepository
+
+CurrentStateManager --> CurrentStateRepository
+
+@enduml

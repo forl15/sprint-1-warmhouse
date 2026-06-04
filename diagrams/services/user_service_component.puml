@@ -1,0 +1,19 @@
+@startuml
+
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title User Service - Component Diagram
+
+Container_Boundary(user_service, "User Service") {
+    Component(user_api, "User API", "REST Controller","Управление пользователями и аутентификацией")
+    Component(user_manager, "User Manager", "Application Service","Регистрация пользователей, аутентификация, управление учетными записями")
+    Component(user_repository, "User Repository", "Repository","Доступ к данным пользователей")
+}
+
+ContainerDb(user_db, "User DB", "PostgreSQL","Хранение пользователей")
+
+Rel(user_api, user_manager, "Uses")
+Rel(user_manager, user_repository,"Reads/Writes")
+Rel(user_repository, user_db,"Reads/Writes")
+
+@enduml

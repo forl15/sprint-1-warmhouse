@@ -1,0 +1,78 @@
+asyncapi: 3.0.0
+info:
+  title: Telemetry Service Async API
+  version: 1.0.0
+  description: |
+    Asynchronous API for telemetry processing in Smart Home Platform.
+defaultContentType: application/json
+servers:
+  kafka:
+    host: 'kafka:9092'
+    protocol: kafka
+channels:
+  telemetry.received:
+    address: telemetry.received
+    messages:
+      TelemetryReceived:
+        $ref: '#/components/messages/TelemetryReceived'
+  telemetry.processed:
+    address: telemetry.processed
+    messages:
+      TelemetryProcessed:
+        $ref: '#/components/messages/TelemetryProcessed'
+operations:
+  consumeTelemetry:
+    action: receive
+    channel:
+      $ref: '#/channels/telemetry.received'
+    summary: Receive telemetry from Connectivity Service
+  publishTelemetry:
+    action: send
+    channel:
+      $ref: '#/channels/telemetry.processed'
+    summary: Publish processed telemetry for downstream services
+components:
+  messages:
+    TelemetryReceived:
+      name: TelemetryReceived
+      title: Telemetry Received
+      payload:
+        $ref: '#/components/schemas/TelemetryPayload'
+    TelemetryProcessed:
+      name: TelemetryProcessed
+      title: Telemetry Processed
+      payload:
+        $ref: '#/components/schemas/TelemetryPayload'
+  schemas:
+    TelemetryPayload:
+      type: object
+      required:
+        - deviceId
+        - metric
+        - value
+        - timestamp
+      properties:
+        deviceId:
+          type: string
+          format: uuid
+        metric:
+          type: string
+          description: Type of metric
+          examples:
+            - temperature
+            - humidity
+            - illumination
+            - gate_status
+            - motion_detected
+        value:
+          type: string
+          description: Metric value represented as string
+        unit:
+          type: string
+          description: Unit of measurement
+          examples:
+            - C
+            - boolean
+        timestamp:
+          type: string
+          format: date-time
